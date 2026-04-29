@@ -1,0 +1,38 @@
+{% extends "base.html" %} {% block title %}Men's Clothing{% endblock %} {% block
+main %}
+
+<div class="category-header">
+  <h1>Men's Collection</h1>
+  <p>Style that speaks before you do</p>
+</div>
+<div class="product-section">
+  <div class="product-grid">
+    {% for product in products %}
+    <div class="product-card {% if not product.in_stock %}out-of-stock{% endif %}">
+      <div class="product-image-wrapper">
+        <img src="{{ product.image }}" alt="{{ product.name }}" />
+        {% if not product.in_stock %}
+        <div class="stock-badge">Out of Stock</div>
+        {% endif %}
+      </div>
+
+      <h3>{{ product.name }}</h3>
+      {% if product.in_stock %}
+      <p>₹{{ product.price }}</p>
+      {% else %}
+      <p class="price-hidden">Price unavailable</p>
+      {% endif %}
+
+      <form action="/add_to_cart/{{ product.id }}" method="POST">
+        <button {% if not product.in_stock %}disabled{% endif %}>
+          {% if product.in_stock %}Add to Cart{% else %}Out of Stock{% endif %}
+        </button>
+      </form>
+
+      <a href="/add_to_wishlist/{{ product.id }}" class="wishlist-btn">❤️</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}

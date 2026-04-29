@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Product{% endblock %}
+
+{% block main %}
+<div class="edit-product-page">
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                    <span class="alert-close">&times;</span>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="form-card">
+        <h2 class="form-title">Edit Product</h2>
+
+        <form method="POST" action="/admin_edit_product/{{ product.id }}" class="product-form">
+            
+            <div class="form-group">
+                <label for="name">Product Name *</label>
+                <input type="text" class="form-input" id="name" name="name" value="{{ product.name }}" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="price">Price (₹) *</label>
+                    <input type="number" class="form-input" id="price" name="price" step="0.01" min="0" value="{{ product.price }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select class="form-input" id="category" name="category" required>
+                        <option value="">Select Category</option>
+                        <option value="Menswear" {% if product.category == 'Menswear' %}selected{% endif %}>Menswear</option>
+                        <option value="Womenswear" {% if product.category == 'Womenswear' %}selected{% endif %}>Womenswear</option>
+                        <option value="Electronics" {% if product.category == 'Electronics' %}selected{% endif %}>Electronics</option>
+                        <option value="Accessories" {% if product.category == 'Accessories' %}selected{% endif %}>Accessories</option>
+                        <option value="Footwear" {% if product.category == 'Footwear' %}selected{% endif %}>Footwear</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="image">Image URL/Path *</label>
+                <input type="text" class="form-input" id="image" name="image" value="{{ product.image }}" required>
+            </div>
+
+            <div class="checkbox-group">
+                <input class="form-checkbox" type="checkbox" id="in_stock" name="in_stock" {% if product.in_stock %}checked{% endif %}>
+                <label for="in_stock">In Stock</label>
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" class="btn btn-success">Update Product</button>
+                <a href="/admin_dashboard" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}{% endblock %}</title>
+    <!-- External CSS -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static' , filename='css/style.css') }}"
+    />
+    <!-- nav css link -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static' , filename='css/nav-footer.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="{{url_for('static' , filename='css/global.css')}}"
+    />
+    {% block extra_css %}{% endblock %}
+
+    <!-- icon  -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+  </head>
+  <body>
+    <!-- Navbar Start -->
+    {% include "navbar.html" %}
+    <!-- Navbar End -->
+
+    <!-- Main Start -->
+    {% block main %} {% endblock %}
+    <!-- Main End -->
+
+    <!-- Footer Start -->
+    {% include "footer.html" %}
+    <!-- Footer End -->
+    <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

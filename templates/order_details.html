@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Order Details - Order #{{ order.id }}{% endblock %}
+
+{% block main %}
+<div class="order-details-container">
+    <div class="details-content">
+        <div class="back-button">
+            <a href="/order_history" class="link-back">← Back to Orders</a>
+        </div>
+
+        <div class="order-header-section">
+            <h1>Order #{{ order.id }}</h1>
+            <span class="status-badge status-{{ order.status|lower }}">
+                {{ order.status }}
+            </span>
+        </div>
+
+        <div class="details-grid">
+            <!-- Order Information -->
+            <div class="information-card">
+                <h2>Order Information</h2>
+                <div class="info-item">
+                    <span class="label">Order ID:</span>
+                    <span class="value">#{{ order.id }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Order Date:</span>
+                    <span class="value">{{ order.order_date.strftime('%d %B %Y, %I:%M %p') }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Status:</span>
+                    <span class="value">{{ order.status }}</span>
+                </div>
+            </div>
+
+            <!-- Delivery Information -->
+            <div class="information-card">
+                <h2>Delivery Information</h2>
+                <div class="info-item">
+                    <span class="label">Phone Number:</span>
+                    <span class="value">{{ order.phone_number }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Address:</span>
+                    <span class="value address">{{ order.shipping_address }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="order-items-section">
+            <h2>Order Items</h2>
+            <div class="items-table">
+                <div class="table-header">
+                    <div class="col-name">Product Name</div>
+                    <div class="col-qty">Quantity</div>
+                    <div class="col-price">Price</div>
+                    <div class="col-total">Total</div>
+                </div>
+
+                {% for item in order_items %}
+                <div class="table-row">
+                    <div class="col-name">{{ item.product_name }}</div>
+                    <div class="col-qty">{{ item.quantity }}</div>
+                    <div class="col-price">₹{{ (item.price)|round(2, 'floor') }}</div>
+                    <div class="col-total">₹{{ (item.price * item.quantity)|round(2, 'floor') }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="order-summary-section">
+            <div class="summary-card">
+                <div class="summary-row">
+                    <span class="label">Subtotal:</span>
+                    <span class="value">₹{{ (order.total_amount)|round(2, 'floor') }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Shipping:</span>
+                    <span class="value">Free</span>
+                </div>
+                <div class="summary-row total-row">
+                    <span class="label">Total Amount:</span>
+                    <span class="value total">₹{{ (order.total_amount)|round(2, 'floor') }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="/order_history" class="btn btn-secondary">Back to Orders</a>
+            <a href="/products" class="btn btn-primary">Continue Shopping</a>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

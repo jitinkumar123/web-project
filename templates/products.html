@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}All Products{% endblock %}
+
+{% block main %}
+<div class="category-header">
+  <h1>All Products</h1>
+  <p>Explore our complete collection</p>
+</div>
+
+<div class="product-section">
+  <!-- Category Filter -->
+  <div class="filter-section">
+    <div class="filter-container">
+      <h3>Filter by Category</h3>
+      <div class="category-buttons">
+        <a href="/products" class="filter-btn {% if not selected_category %}active{% endif %}">
+          All Products
+        </a>
+        {% for category_obj in categories %}
+          <a href="/products?category={{ category_obj.category }}" class="filter-btn {% if selected_category == category_obj.category %}active{% endif %}">
+            {{ category_obj.category }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if selected_category %}
+    <div class="filter-info">
+      <p>Showing products in: <strong>{{ selected_category }}</strong>
+        <a href="/products" class="clear-filter">Clear Filter</a>
+      </p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Products Grid -->
+  {% if products %}
+  <div class="product-grid">
+    {% for product in products %}
+    <div class="product-card {% if not product.in_stock %}out-of-stock{% endif %}">
+      <div class="product-image-wrapper">
+        <img src="{{ product.image }}" alt="{{ product.name }}" />
+        {% if not product.in_stock %}
+        <div class="stock-badge">Out of Stock</div>
+        {% endif %}
+      </div>
+
+      <h3>{{ product.name }}</h3>
+      <p class="category-badge">{{ product.category }}</p>
+      {% if product.in_stock %}
+      <p class="product-price">₹{{ product.price }}</p>
+      {% else %}
+      <p class="product-price price-hidden">Price unavailable</p>
+      {% endif %}
+
+      <form action="/add_to_cart/{{ product.id }}" method="POST">
+        <button {% if not product.in_stock %}disabled{% endif %}>
+          {% if product.in_stock %}Add to Cart{% else %}Out of Stock{% endif %}
+        </button>
+      </form>
+
+      <a href="/add_to_wishlist/{{ product.id }}" class="wishlist-btn">❤️</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="alert alert-info">
+    <p>No products found in this category. Please try another category.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

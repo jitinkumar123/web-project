@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+ {% block title %}Wishlist{% endblock %} 
+ 
+ {% block main%}
+<h2>Your Wishlist</h2>
+
+{% if items %}
+  {% for item in items %}
+  <div class="wishlist-item">
+    <img src="{{ item.image }}" />
+    <h3>{{ item.name }}</h3>
+    <p>₹{{ item.price }}</p>
+
+    <form action="/add_to_cart/{{ item.id }}" method="POST" style="display:inline-block; margin-right: 10px;">
+      <button type="submit" class="btn">Move to Cart</button>
+    </form>
+    <a href="/remove_from_wishlist/{{ item.id }}" class="remove">Remove</a>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="empty-wishlist">
+    <h3>Your wishlist is empty</h3>
+    <p>Start adding favorites to your wishlist so you can easily find them later.</p>
+    <a href="/products" class="btn">Browse Products</a>
+  </div>
+{% endif %}
+
+{% endblock %}

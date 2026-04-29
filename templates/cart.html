@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart{% endblock %}
+
+{% block main %}
+<div class="cart-container">
+    <h1>Shopping Cart</h1>
+
+    {% if items %}
+    <div class="cart-grid">
+        <!-- Cart Items -->
+        <div class="cart-items-section">
+            <div class="cart-items">
+                {% for item in items %}
+                <div class="cart-item">
+                    <div class="item-image">
+                        <img src="{{ item.image }}" alt="{{ item.name }}" />
+                    </div>
+
+                    <div class="item-details">
+                        <h3>{{ item.name }}</h3>
+                        <p class="item-price">₹{{ item.price }}</p>
+                        <p class="item-qty">Quantity: {{ item.quantity }}</p>
+                        <p class="item-subtotal">Subtotal: ₹{{ (item.price * item.quantity)|round(2, 'floor') }}</p>
+                    </div>
+
+                    <div class="item-actions">
+                        <a href="/remove_from_cart/{{ item.id }}" class="btn-remove">Remove</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Cart Summary -->
+        <div class="cart-summary-section">
+            <div class="summary-card">
+                <h2>Order Summary</h2>
+
+                <div class="summary-item">
+                    <span class="label">Subtotal:</span>
+                    <span class="value">₹{{ items|sum(attribute='price')|round(2, 'floor') }}</span>
+                </div>
+
+                <div class="summary-item">
+                    <span class="label">Shipping:</span>
+                    <span class="value">Free</span>
+                </div>
+
+                <div class="summary-item total">
+                    <span class="label">Total:</span>
+                    <span class="value">₹{{ (items|sum(attribute='price') * items|selectattr('quantity')|map(attribute='quantity')|sum)|round(2, 'floor') }}</span>
+                </div>
+
+                <a href="/checkout" class="btn btn-checkout">Proceed to Checkout</a>
+                <a href="/products" class="btn btn-continue">Continue Shopping</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-cart">
+        <p>Your cart is empty.</p>
+        <a href="/products" class="btn btn-primary">Start Shopping</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

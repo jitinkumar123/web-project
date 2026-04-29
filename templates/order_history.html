@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Order History{% endblock %}
+
+{% block main %}
+<div class="order-history-container">
+    <div class="history-content">
+        <h1>Order History</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                        <span class="alert-close">&times;</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if orders %}
+        <div class="orders-list">
+            {% for order in orders %}
+            <div class="order-card">
+                <div class="order-header">
+                    <div class="order-info">
+                        <h3>Order ID: #{{ order.id }}</h3>
+                        <p class="order-date">{{ order.order_date.strftime('%d %B %Y, %I:%M %p') }}</p>
+                    </div>
+                    <div class="order-status">
+                        <span class="status-badge status-{{ order.status|lower }}">
+                            {{ order.status }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="order-details">
+                    <div class="detail-item">
+                        <span class="label">Total Amount:</span>
+                        <span class="value">₹{{ (order.total_amount)|round(2, 'floor') }}</span>
+                    </div>
+                </div>
+
+                <div class="order-action">
+                    <a href="/order_details/{{ order.id }}" class="btn btn-view">View Details</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-orders-message">
+            <p>You haven't placed any orders yet.</p>
+            <a href="/products" class="btn btn-primary">Start Shopping</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+
+{% endblock %}

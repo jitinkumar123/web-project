@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block main %}
+<div class="checkout-container">
+    <div class="checkout-content">
+        <h1>Checkout</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                        <span class="alert-close">&times;</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if items %}
+        <div class="checkout-grid">
+            <!-- Order Summary -->
+            <div class="order-summary">
+                <h2>Order Summary</h2>
+                <div class="order-items-list">
+                    {% for item in items %}
+                    <div class="order-item">
+                        <div class="item-details">
+                            <h4>{{ item.name }}</h4>
+                            <p class="item-qty">Quantity: {{ item.quantity }}</p>
+                        </div>
+                        <div class="item-price">
+                            ₹{{ (item.price * item.quantity)|round(2, 'floor') }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="order-total">
+                    <h3>Total Amount</h3>
+                    <p class="total-price">₹{{ (cart_total)|round(2, 'floor') }}</p>
+                </div>
+            </div>
+
+            <!-- Delivery Form -->
+            <div class="delivery-form-section">
+                <h2>Delivery Details</h2>
+                <form method="POST" action="/checkout" class="checkout-form">
+                    <div class="form-group">
+                        <label for="shipping_address">Shipping Address *</label>
+                        <textarea id="shipping_address" name="shipping_address" 
+                                  placeholder="Enter your full delivery address" 
+                                  rows="4" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone_number">Phone Number *</label>
+                        <input type="telephone" id="phone_number" name="phone_number" 
+                               placeholder="Enter your 10-digit phone number" 
+                               pattern="[0-9]{10}" required />
+                    </div>
+
+                    <div class="payment-info">
+                        <h3>Payment Method</h3>
+                        <p class="payment-note">Cash on Delivery</p>
+                    </div>
+
+                    <div class="form-buttons">
+                        <a href="/cart" class="btn btn-secondary">Back to Cart</a>
+                        <button type="submit" class="btn btn-success">Place Order</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-cart-message">
+            <p>Your cart is empty. <a href="/products">Continue shopping</a></p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

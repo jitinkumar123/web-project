@@ -1,0 +1,90 @@
+<header>
+  <!-- Top bar -->
+  <div class="navtop">Free Express Shipping on Orders Over ₹299</div>
+
+  <!-- Navbar -->
+  <div class="navbar-container">
+    <!-- Logo -->
+    <a href="/" class="navbar-logo">
+      <div class="logo"></div>
+    </a>
+
+    <!-- Mobile Button -->
+    <button class="mobile-menu-button" type="button">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <!-- Nav Links -->
+    <nav class="navbar-shop">
+      <a href="/newarrivals" target="blank">New Arrivals</a>
+      <a href="/mensclothing" target="blank">Men</a>
+      <a href="/womensclothing" target="blank">Women</a>
+      <a href="/accessories" target="blank">Accessories</a>
+      <a href="/electronics" target="blank">Electronics</a>
+      {% if is_admin %}
+      <a href="/admin_dashboard" style="color: #ff6b6b; font-weight: bold;" target="blank">Admin</a>
+      {% endif %}
+    </nav>
+
+    <!-- Right Section -->
+    <div class="nav-right">
+      <!-- Search -->
+      <form class="search-wrapper">
+        <div class="searchbar-container">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" placeholder="Search products..." />
+        </div>
+      </form>
+
+      <!-- Icons -->
+      <div class="navbar-icon-container">
+        <!-- User / Account -->
+        {% if logged_in %}
+        <div class="navbar-dropdown">
+          <a href="/accounts" target="blank" class="icon-wrapper">
+            <i class="fa-regular fa-user"></i>
+          </a>
+          <div class="dropdown-menu">
+            <a href="/order_history" class="dropdown-item">Order History</a>
+            <a href="/logout" class="dropdown-item">Logout</a>
+          </div>
+        </div>
+        {% else %}
+        <a href="/accounts" target="blank" class="icon-wrapper">
+          <i class="fa-regular fa-user"></i>
+        </a>
+        {% endif %}
+
+        <!-- Wishlist -->
+        <a
+          href="{{ '/wishlist' if logged_in else '/accounts' }}"
+          target="blank"
+          class="icon-wrapper"
+        >
+          <i class="fa-regular fa-heart"></i>
+
+          <span
+            class="badge {% if wishlist_count|default(0) == 0 %}hidden{% endif %}"
+          >
+            {{ wishlist_count or 0 }}
+          </span>
+        </a>
+
+        <!-- Cart -->
+        <a
+          href="{{ '/cart' if logged_in else '/accounts' }}"
+          target="blank"
+          class="icon-wrapper"
+        >
+          <i class="fa-brands fa-opencart"></i>
+
+          <span
+            class="badge {% if cart_count|default(0) == 0 %}hidden{% endif %}"
+          >
+            {{ cart_count or 0 }}
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>

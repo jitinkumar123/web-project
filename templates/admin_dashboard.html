@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block main %}
+<div class="admin-dashboard">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                    <span class="alert-close">&times;</span>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="dashboard-header">
+        <h1>Admin Dashboard</h1>
+        <div class="header-buttons">
+            <a href="/admin_logout" class="btn btn-danger">Logout</a>
+        </div>
+    </div>
+
+    <!-- Dashboard Navigation Tabs -->
+    <div class="dashboard-tabs">
+        <button class="tab-btn active" data-tab="products">Products Management</button>
+        <button class="tab-btn" data-tab="orders">Orders Management</button>
+    </div>
+
+    <!-- ========== PRODUCTS SECTION ========== -->
+    <div class="tab-content active" id="products-tab">
+        <div class="section-header">
+            <h2>Products Management</h2>
+            <button type="button" class="btn btn-primary" id="toggleFormBtn">+ Add Product</button>
+        </div>
+
+        <!-- Add Product Form -->
+        <div class="add-product-form" id="addProductForm">
+            <h4>Add New Product</h4>
+            <form method="POST" action="/admin_add_product">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">Product Name *</label>
+                        <input type="text" class="form-input" id="name" name="name" placeholder="Enter product name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="price">Price (₹) *</label>
+                        <input type="number" class="form-input" id="price" name="price" placeholder="Enter price" step="0.01" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="image">Image URL/Path *</label>
+                        <input type="text" class="form-input" id="image" name="image" placeholder="e.g., /static/images/product.png" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category">Category *</label>
+                        <select class="form-input" id="category" name="category" required>
+                            <option value="">Select Category</option>
+                            <option value="Menswear">Menswear</option>
+                            <option value="Womenswear">Womenswear</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Accessories">Accessories</option>
+                            <option value="Footwear">Footwear</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="featured" name="featured">
+                    <label for="featured">Featured Product (show on homepage)</label>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-success">Add Product</button>
+                    <button type="reset" class="btn btn-secondary">Clear</button>
+                    <button type="button" class="btn btn-secondary" id="cancelFormBtn">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        {% if products %}
+        <div class="products-table-container">
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr class="product-row" data-product-id="{{ product.id }}">
+                        <td>
+                            <div class="product-image-container">
+                                <img src="{{ product.image }}" alt="{{ product.name }}" class="product-image">
+                            </div>
+                        </td>
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.category }}</td>
+                        <td>₹{{ product.price }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-stock-toggle {% if product.in_stock %}btn-success{% else %}btn-danger{% endif %}" data-product-id="{{ product.id }}" data-stock-status="{{ product.in_stock }}">
+                                {% if product.in_stock %}In Stock{% else %}Out of Stock{% endif %}
+                            </button>
+                        </td>
+                        <td>
+                            <a href="/admin_edit_product/{{ product.id }}" class="btn btn-sm btn-warning">Edit</a>
+                            <form method="POST" action="/admin_remove_product/{{ product.id }}" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" data-delete-confirm>Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            No products found. Click "+ Add Product" to add the first product.
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ========== ORDERS SECTION ========== -->
+    <div class="tab-content" id="orders-tab">
+        <div class="section-header">
+            <h2>Orders Management</h2>
+            <div class="order-filters">
+                <select class="filter-select" id="statusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Processing">Processing</option>
+                    <option value="Shipped">Shipped</option>
+                    <option value="Delivered">Delivered</option>
+                </select>
+            </div>
+        </div>
+
+        {% if orders %}
+        <div class="orders-table-container">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Email</th>
+                        <th>Order Date</th>
+                        <th>Total Amount</th>
+                        <th>Current Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr class="order-row" data-status="{{ order.status|lower }}">
+                        <td><span class="order-id">#{{ order.id }}</span></td>
+                        <td>{{ order.username }}</td>
+                        <td>{{ order.email }}</td>
+                        <td>{{ order.order_date.strftime('%d %b %Y, %I:%M %p') }}</td>
+                        <td><span class="amount">₹{{ (order.total_amount)|round(2, 'floor') }}</span></td>
+                        <td>
+                            <span class="status-badge status-{{ order.status|lower }}">
+                                {{ order.status }}
+                            </span>
+                        </td>
+                        <td class="action-cell">
+                            <button class="btn btn-sm btn-info view-order-btn" data-order-id="{{ order.id }}">View Details</button>
+                            <div class="status-dropdown">
+                                <select class="status-select" data-order-id="{{ order.id }}">
+                                    <option value="">Update Status</option>
+                                    {% if order.status != 'Pending' %}<option value="Pending">Pending</option>{% endif %}
+                                    {% if order.status != 'Processing' %}<option value="Processing">Processing</option>{% endif %}
+                                    {% if order.status != 'Shipped' %}<option value="Shipped">Shipped</option>{% endif %}
+                                    {% if order.status != 'Delivered' %}<option value="Delivered">Delivered</option>{% endif %}
+                                </select>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Order Details Modal -->
+        <div id="orderModal" class="modal">
+            <div class="modal-content">
+                <span class="modal-close">&times;</span>
+                <div id="orderDetailsContent"></div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            No orders found.
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<script>
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tabName = btn.dataset.tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+        });
+    });
+
+    // Status filter
+    const statusFilter = document.getElementById('statusFilter');
+    if (statusFilter) {
+        statusFilter.addEventListener('change', (e) => {
+            const status = e.target.value.toLowerCase();
+            document.querySelectorAll('.order-row').forEach(row => {
+                if (!status || row.dataset.status === status) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    }
+
+    // Update order status
+    document.querySelectorAll('.status-select').forEach(select => {
+        select.addEventListener('change', (e) => {
+            if (!e.target.value) return;
+            const orderId = e.target.dataset.orderId;
+            const newStatus = e.target.value;
+            const selectElement = e.target;
+            
+            fetch(`/admin_update_order_status/${orderId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: newStatus })
+            }).then(r => r.json()).then(data => {
+                if (data.success) {
+                    // Update the status badge in the table row
+                    const orderRow = selectElement.closest('.order-row');
+                    const statusBadge = orderRow.querySelector('.status-badge');
+                    
+                    // Update status badge styling and text
+                    statusBadge.className = `status-badge status-${newStatus.toLowerCase()}`;
+                    statusBadge.textContent = newStatus;
+                    
+                    // Update row data-status attribute for filtering
+                    orderRow.dataset.status = newStatus.toLowerCase();
+                    
+                    // Reset the select dropdown
+                    selectElement.value = '';
+                    
+                    // Show success message
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-success';
+                    alertDiv.innerHTML = `${data.message}<span class="alert-close">&times;</span>`;
+                    
+                    // Insert alert at the top of the dashboard
+                    const dashHeader = document.querySelector('.dashboard-header');
+                    dashHeader.parentNode.insertBefore(alertDiv, dashHeader.nextSibling);
+                    
+                    // Auto-remove alert after 3 seconds
+                    setTimeout(() => {
+                        alertDiv.remove();
+                    }, 3000);
+                    
+                    // Close the alert when X is clicked
+                    alertDiv.querySelector('.alert-close').addEventListener('click', () => {
+                        alertDiv.remove();
+                    });
+                } else {
+                    // Reset the select dropdown
+                    selectElement.value = '';
+                    
+                    // Show error message
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-danger';
+                    alertDiv.innerHTML = `${data.message || 'Error updating order status'}<span class="alert-close">&times;</span>`;
+                    
+                    // Insert alert at the top of the dashboard
+                    const dashHeader = document.querySelector('.dashboard-header');
+                    dashHeader.parentNode.insertBefore(alertDiv, dashHeader.nextSibling);
+                    
+                    // Close the alert when X is clicked
+                    alertDiv.querySelector('.alert-close').addEventListener('click', () => {
+                        alertDiv.remove();
+                    });
+                }
+            }).catch(error => {
+                selectElement.value = '';
+                alert('Error updating order status: ' + error);
+            });
+        });
+    });
+
+    // View order details
+    document.querySelectorAll('.view-order-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const orderId = e.target.dataset.orderId;
+            fetch(`/admin_get_order_details/${orderId}`)
+                .then(r => r.json())
+                .then(data => {
+                    const modal = document.getElementById('orderModal');
+                    const content = document.getElementById('orderDetailsContent');
+                    
+                    let itemsHtml = data.items.map(item => `
+                        <div class="order-item-detail">
+                            <span>${item.product_name}</span>
+                            <span>Qty: ${item.quantity}</span>
+                            <span>₹${parseFloat(item.price).toFixed(2)}</span>
+                            <span class="item-total">₹${(parseFloat(item.price) * item.quantity).toFixed(2)}</span>
+                        </div>
+                    `).join('');
+
+                    content.innerHTML = `
+                        <h3>Order #${data.order.id}</h3>
+                        <div class="order-detail-grid">
+                            <div><strong>Customer:</strong> ${data.order.username}</div>
+                            <div><strong>Email:</strong> ${data.order.email}</div>
+                            <div><strong>Phone:</strong> ${data.order.phone_number}</div>
+                            <div><strong>Address:</strong> ${data.order.shipping_address}</div>
+                            <div><strong>Order Date:</strong> ${new Date(data.order.order_date).toLocaleDateString()}</div>
+                            <div><strong>Status:</strong> ${data.order.status}</div>
+                        </div>
+                        <h4 style="margin-top: 20px;">Order Items:</h4>
+                        <div class="order-items-detail">
+                            ${itemsHtml}
+                        </div>
+                        <div class="order-total-detail">
+                            <strong>Total Amount:</strong>
+                            <span>₹${parseFloat(data.order.total_amount).toFixed(2)}</span>
+                        </div>
+                    `;
+                    modal.style.display = 'block';
+                });
+        });
+    });
+
+    // Modal close
+    const modal = document.getElementById('orderModal');
+    if (modal) {
+        document.querySelector('.modal-close').addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) modal.style.display = 'none';
+        });
+    }
+
+    // Toggle product stock status
+    document.querySelectorAll('.btn-stock-toggle').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const productId = btn.dataset.productId;
+            
+            fetch(`/admin_toggle_product_stock/${productId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            }).then(r => r.json()).then(data => {
+                if (data.success) {
+                    // Update button text and styling
+                    const newStatus = data.in_stock;
+                    btn.dataset.stockStatus = newStatus;
+                    btn.className = `btn btn-sm btn-stock-toggle ${newStatus ? 'btn-success' : 'btn-danger'}`;
+                    btn.textContent = newStatus ? 'In Stock' : 'Out of Stock';
+                    
+                    // Show success message
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-success';
+                    alertDiv.innerHTML = `${data.message}<span class="alert-close">&times;</span>`;
+                    
+                    const dashHeader = document.querySelector('.dashboard-header');
+                    dashHeader.parentNode.insertBefore(alertDiv, dashHeader.nextSibling);
+                    
+                    setTimeout(() => alertDiv.remove(), 3000);
+                    alertDiv.querySelector('.alert-close').addEventListener('click', () => alertDiv.remove());
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to update stock status'));
+                }
+            }).catch(error => {
+                alert('Error: ' + error);
+            });
+        });
+    });
+
+</script>
+
+{% endblock %}

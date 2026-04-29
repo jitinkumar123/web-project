@@ -1,0 +1,138 @@
+{% extends "base.html" %} {% block title %}Home{% endblock %} {% block main %}
+<!-- Hero Section -->
+<div class="hero-section">
+  <span>
+    <h1>Redefine Your <br />Everyday</h1>
+    <p>
+      Substainable fabrics met modern silhouettes <br />
+      The collection is here
+    </p>
+    <a href="/products" target="blank" class="btn">Shop Now</a>
+  </span>
+</div>
+<!-- Hero Section Icons -->
+<div class="hero-section-icons">
+  <div class="icon">
+    <i class="fa-solid fa-truck-fast"></i>
+    <p>Fast Global Shipping</p>
+  </div>
+  <div class="icon">
+    <i class="fa-solid fa-leaf"></i>
+    <p>100% Sustainable Material</p>
+  </div>
+  <div class="icon">
+    <i class="fa-solid fa-shield-halved"></i>
+    <p>2-Year Warranty</p>
+  </div>
+</div>
+
+<!-- shop by category -->
+<div class="shop-category-heading">
+  <h1>Shop by Category</h1>
+</div>
+
+<div class="shop-category-box-container">
+  <div class="shopcateg-box" style="--bg: url('../images/c1.png')">
+    <a href="/mensclothing" target="blank">
+      <span>Men's Collection</span>
+    </a>
+  </div>
+
+  <div
+    class="shopcateg-box"
+    style="--bg: url('/static/images/c2.png')"
+  >
+    <a href="/womensclothing" target="blank">
+      <span>Women's Collection</span>
+    </a>
+  </div>
+
+  <div
+    class="shopcateg-box"
+    style="--bg: url('/static/images/c3.png')"
+  >
+    <a href="/footwear" target="blank">
+      <span>Footwear</span>
+    </a>
+  </div>
+
+  <div
+    class="shopcateg-box"
+    style="--bg: url('/static/images/c4.png')"
+  >
+    <a href="/accessories" target="blank">
+      <span>Accessories</span>
+    </a>
+  </div>
+</div>
+
+<!-- feature section -->
+<div class="featured-section">
+  <h2>Featured Products</h2>
+
+  <div class="product-grid">
+    {% for product in products %}
+    <div class="product-card {% if not product.in_stock %}out-of-stock{% endif %}">
+      <div class="product-image-wrapper">
+        <img src="{{ product.image }}" />
+        {% if not product.in_stock %}
+        <div class="stock-badge">Out of Stock</div>
+        {% endif %}
+      </div>
+      <h3>{{ product.name }}</h3>
+      {% if product.in_stock %}
+      <p>₹{{ product.price }}</p>
+      {% else %}
+      <p class="price-hidden">Price unavailable</p>
+      {% endif %}
+
+      <form action="/add_to_cart/{{ product.id }}" method="POST">
+        <button {% if not product.in_stock %}disabled{% endif %}>
+          {% if product.in_stock %}Add to Cart{% else %}Out of Stock{% endif %}
+        </button>
+      </form>
+
+      <a href="/add_to_wishlist/{{ product.id }}" class="wishlist-btn" target="_blank">❤️</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- promo banner -->
+<div class="promo-banner">
+  <h2>Summer Sale 50% OFF</h2>
+  <p>Limited Time Offer</p>
+  <a href="#">Shop Now</a>
+</div>
+
+<!--  -->
+<div class="why-section">
+  <h1>Why Choose Us</h1>
+
+  <div class="why-grid">
+    <div>
+      <h3>Premium Quality</h3>
+      <p>Handpicked materials for durability</p>
+    </div>
+
+    <div>
+      <h3>Secure Payments</h3>
+      <p>100% safe transactions</p>
+    </div>
+
+    <div>
+      <h3>Easy Returns</h3>
+      <p>7-day hassle free return</p>
+    </div>
+  </div>
+</div>
+
+<!-- subscribe -->
+
+<div class="newsletter">
+  <h2>Subscribe for Updates</h2>
+  <input type="email" placeholder="Enter your email" />
+  <button>Subscribe</button>
+</div>
+
+{% endblock %}
